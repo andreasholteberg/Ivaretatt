@@ -1,0 +1,6 @@
+{
+  "name": "Ivaretatt",
+  "description": "Et enkelt og personvernvennlig verktøy for ledere som hjelper dem å huske merkedager for ansatte, og følge opp med hilsener og lokale markeringer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

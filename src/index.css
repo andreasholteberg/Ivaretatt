@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-slate-50: #FAF7F1;
+  --color-slate-100: #F2EDE3;
+  --color-slate-150: #ECE6DA;
+  --color-slate-200: #E5DFD1;
+  --color-slate-300: #D2CBBC;
+  --color-slate-400: #9C9486;
+  --color-slate-500: #6F6A60;
+  --color-slate-600: #565147;
+  --color-slate-700: #403B33;
+  --color-slate-800: #221F1A;
+  --color-slate-900: #16130E;
+
+  --color-indigo-50: #E4EDEA;
+  --color-indigo-100: #CFE0DB;
+  --color-indigo-150: #C2D8D0;
+  --color-indigo-200: #A9C6BD;
+  --color-indigo-300: #7FB0A4;
+  --color-indigo-400: #4F9587;
+  --color-indigo-500: #357E72;
+  --color-indigo-600: #2E6E66;
+  --color-indigo-700: #285F58;
+  --color-indigo-800: #234F49;
+  --color-indigo-900: #1C3E39;
+  --color-indigo-950: #14302C;
+
+  --color-amber-50: #F8EFDC;
+  --color-amber-100: #F0E1C3;
+  --color-amber-200: #E6D0A3;
+  --color-amber-300: #D9B978;
+  --color-amber-400: #C99F4D;
+  --color-amber-500: #BC8A33;
+  --color-amber-600: #A9761F;
+  --color-amber-700: #855A18;
+  --color-amber-800: #674513;
+  --color-amber-900: #46300D;
+
+  --color-emerald-50: #EAF0E7;
+  --color-emerald-100: #D6E2D0;
+  --color-emerald-200: #B7CDAD;
+  --color-emerald-500: #5E8A5F;
+  --color-emerald-600: #4F7A52;
+  --color-emerald-700: #3F6242;
+  --color-emerald-800: #324E34;
+
+  --color-red-50: #F7EAE5;
+  --color-red-100: #EDD3CA;
+  --color-red-200: #DFB3A6;
+  --color-red-500: #BC5B40;
+  --color-red-600: #A8432E;
+  --color-red-700: #862F1F;
+  --color-red-800: #6A2417;
+
+  --color-pink-50: #F7EAE4;
+  --color-pink-100: #EDD3C8;
+  --color-pink-500: #C56B4E;
+  --color-pink-600: #B65B42;
+  --color-pink-700: #934734;
+  --color-pink-800: #6F3527;
+
+  --color-rose-50: #F7E9E6;
+  --color-rose-700: #99463A;
+
+  --color-yellow-50: #F7EFD9;
+  --color-yellow-700: #8A6516;
+
+  --shadow-3xs: 0 1px 1px rgb(34 31 26 / 0.03);
+  --shadow-2xs: 0 1px 2px rgb(34 31 26 / 0.04);
+  --shadow-xs: 0 1px 3px rgb(34 31 26 / 0.05);
+  --shadow-sm: 0 2px 8px rgb(34 31 26 / 0.06);
+  --shadow-md: 0 6px 18px rgb(34 31 26 / 0.07);
+  --shadow-lg: 0 10px 28px rgb(34 31 26 / 0.08);
+  --shadow-xl: 0 16px 44px rgb(34 31 26 / 0.12);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.02); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ripple {
+  animation: ripple 0.4s ease-out forwards;
+}
+
+body {
+  background-color: #FAF7F1;
+  color: #221F1A;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-feature-settings: "tnum" 1;
+}
