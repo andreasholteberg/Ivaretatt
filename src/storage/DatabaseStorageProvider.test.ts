@@ -28,6 +28,26 @@ describe("DatabaseStorageProvider authentication", () => {
     expect(JSON.stringify(init)).not.toContain("organizationId");
   });
 
+  it("calls browser fetch with the global context to avoid illegal invocation errors", async () => {
+    const strictBrowserFetch = vi.fn(function (this: unknown, _url: RequestInfo | URL, _init?: RequestInit) {
+      expect(this).toBe(globalThis);
+      return Promise.resolve(new Response(JSON.stringify({
+        id: "11111111-1111-4111-8111-111111111111",
+        organizationId: "org-from-server",
+        firstName: "A", lastName: "B", birthMonth: 1, birthDay: 2,
+        isActive: true, wantsMarking: true, foodPreferences: [],
+      }), { status: 201, headers: { "Content-Type": "application/json" } }));
+    });
+    const provider = new DatabaseStorageProvider("https://api.example.no", () => "access-token", strictBrowserFetch as unknown as typeof fetch);
+
+    await provider.createEmployee({
+      firstName: "A", lastName: "B", birthMonth: 1, birthDay: 2,
+      isActive: true, wantsMarking: true, foodPreferences: [],
+    });
+
+    expect(strictBrowserFetch).toHaveBeenCalledTimes(1);
+  });
+
   it("surfaces an authenticated API error", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: "Tilgang avvist." }), {
       status: 403,

@@ -10,9 +10,31 @@ const serverOnlyNames = [
   "GEMINI_API_KEY",
   "CRON_SECRET",
 ];
-const serverOnlyValues = serverOnlyNames
-  .map((name) => process.env[name])
-  .filter((value) => value && value.length >= 8);
+function readEnvFile() {
+  const envPath = join(root, ".env");
+  if (!existsSync(envPath)) return {};
+  const out = {};
+  for (const rawLine of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+    out[key] = val;
+  }
+  return out;
+}
+
+// Scan for actual secret VALUES from both process.env and a local .env file,
+// so a leaked key is caught even when it only exists in .env.
+const envFileValues = readEnvFile();
+const serverOnlyValues = [...new Set(
+  serverOnlyNames
+    .map((name) => process.env[name] || envFileValues[name])
+    .filter((value) => value && value.length >= 8)
+)];
 
 function listFiles(target) {
   if (!existsSync(target)) return [];

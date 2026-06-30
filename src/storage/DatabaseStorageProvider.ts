@@ -101,7 +101,7 @@ export class DatabaseStorageProvider implements StorageProvider {
     if (!this.baseUrl) throw new Error("Supabase storage-API mangler konfigurasjon.");
     const token = this.getAccessToken();
     if (!token) throw new Error("Du må være innlogget for å bruke produksjonsmodus.");
-    const response = await this.fetchImplementation(`${this.baseUrl}${path}`, {
+    const response = await this.fetchImplementation.call(globalThis, `${this.baseUrl}${path}`, {
       ...init,
       headers: {
         ...init.headers,

@@ -22,6 +22,7 @@ import {
 import { Employee, FoodPreferenceType, FoodPreferenceLabels } from "../types";
 import { Button } from "./ui/Button";
 import { EmptyState } from "./ui/EmptyState";
+import { FormField } from "./ui/FormField";
 
 interface EmployeeListProps {
   employees: Employee[];
@@ -281,8 +282,7 @@ export default function EmployeeList({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             {/* Navn */}
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Fornavn *</label>
+            <FormField label="Fornavn *" htmlFor="input-add-firstname">
               <input
                 type="text"
                 required
@@ -292,9 +292,8 @@ export default function EmployeeList({
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 id="input-add-firstname"
               />
-            </div>
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Etternavn *</label>
+            </FormField>
+            <FormField label="Etternavn *" htmlFor="input-add-lastname">
               <input
                 type="text"
                 required
@@ -304,11 +303,10 @@ export default function EmployeeList({
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 id="input-add-lastname"
               />
-            </div>
+            </FormField>
 
             {/* Epost */}
-            <div className="space-y-1 sm:col-span-2">
-              <label className="font-semibold text-slate-600">E-postadresse (Valgfritt)</label>
+            <FormField label="E-postadresse (Valgfritt)" className="sm:col-span-2">
               <input
                 type="email"
                 value={email}
@@ -316,11 +314,10 @@ export default function EmployeeList({
                 placeholder="lise.berg@innovaconsult.no"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
               />
-            </div>
+            </FormField>
 
             {/* Bursdag */}
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Fødselsdag (Dag) *</label>
+            <FormField label="Fødselsdag (Dag) *">
               <select
                 value={birthDay}
                 onChange={(e) => setBirthDay(e.target.value)}
@@ -332,9 +329,8 @@ export default function EmployeeList({
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Fødselsmåned *</label>
+            </FormField>
+            <FormField label="Fødselsmåned *">
               <select
                 value={birthMonth}
                 onChange={(e) => setBirthMonth(e.target.value)}
@@ -349,10 +345,9 @@ export default function EmployeeList({
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Fødselsår (valgfritt)</label>
+            <FormField label="Fødselsår (valgfritt)" hint="Brukes bare til beregnet alder når dette er tillatt.">
               <input
                 type="number"
                 min="1900"
@@ -362,19 +357,17 @@ export default function EmployeeList({
                 placeholder="F.eks. 1986"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
               />
-              <p className="text-[10px] text-slate-400">Brukes bare til beregnet alder når dette er tillatt.</p>
-            </div>
+            </FormField>
 
             {/* Startdato */}
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-600">Ansettelsesdato / Startdato</label>
+            <FormField label="Ansettelsesdato / Startdato">
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden font-mono"
               />
-            </div>
+            </FormField>
 
             <div className="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:col-span-2">
               <span className="block text-[10px] font-bold text-slate-500">Bursdag og personvern</span>
@@ -473,8 +466,7 @@ export default function EmployeeList({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Fornavn</label>
+              <FormField label="Fornavn">
                 <input
                   type="text"
                   required
@@ -482,9 +474,8 @@ export default function EmployeeList({
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, firstName: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 />
-              </div>
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Etternavn</label>
+              </FormField>
+              <FormField label="Etternavn">
                 <input
                   type="text"
                   required
@@ -492,20 +483,18 @@ export default function EmployeeList({
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, lastName: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 />
-              </div>
+              </FormField>
 
-              <div className="space-y-1 sm:col-span-2">
-                <label className="font-semibold text-slate-600">E-post</label>
+              <FormField label="E-post" className="sm:col-span-2">
                 <input
                   type="email"
                   value={editingEmployee.email || ""}
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, email: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 />
-              </div>
+              </FormField>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Fødselsdag (Dag)</label>
+              <FormField label="Fødselsdag (Dag)">
                 <select
                   value={editingEmployee.birthDay}
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, birthDay: parseInt(e.target.value) })}
@@ -517,9 +506,8 @@ export default function EmployeeList({
                     </option>
                   ))}
                 </select>
-              </div>
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Fødselsmåned</label>
+              </FormField>
+              <FormField label="Fødselsmåned">
                 <select
                   value={editingEmployee.birthMonth}
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, birthMonth: parseInt(e.target.value) })}
@@ -534,10 +522,9 @@ export default function EmployeeList({
                     </option>
                   ))}
                 </select>
-              </div>
+              </FormField>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Fødselsår (valgfritt)</label>
+              <FormField label="Fødselsår (valgfritt)" hint="Alder beregnes ved behov og lagres ikke som eget tall.">
                 <input
                   type="number"
                   min="1900"
@@ -547,18 +534,16 @@ export default function EmployeeList({
                   placeholder="F.eks. 1986"
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden"
                 />
-                <p className="text-[10px] text-slate-400">Alder beregnes ved behov og lagres ikke som eget tall.</p>
-              </div>
+              </FormField>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-600">Startdato</label>
+              <FormField label="Startdato">
                 <input
                   type="date"
                   value={editingEmployee.startDate || ""}
                   onChange={(e) => setEditingEmployee({ ...editingEmployee, startDate: e.target.value || undefined })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden font-mono"
                 />
-              </div>
+              </FormField>
 
               <div className="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:col-span-2">
                 <span className="block text-[10px] font-bold text-slate-500">Bursdag og personvern</span>

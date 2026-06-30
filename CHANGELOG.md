@@ -52,7 +52,7 @@ Resulterende navigasjon for leder: **Oversikt · Merkedager · Ansatte · Kosthe
 - Tatt i bruk i Dashboard, Milestones, CustomMilestoneModal, Settings, AuditLogs og EmployeeList (alle 9 rene primary/secondary/danger-knapper). Visuelt likt, men nå styrt ett sted.
 - ActionModal sine handlingsknapper er bevisst fargekodet per handling (kake/blomster/hilsen/ferdig) og er derfor latt stå inline.
 - Strukturelle primitiver lagt til og tatt i bruk: `Card`, `PageHeader`, `EmptyState`, `FormField`, `ModalShell`. Adoptert i Milestones (header + tom-tilstand), Dashboard (tom-tilstand), EmployeeList (tom-tilstand), CustomMilestoneModal (ModalShell) og Settings (FormField i virksomhetsskjemaet).
-- Gjenstår som valgfri, mekanisk opprydding: bredere `FormField`/`Card`-adopsjon i de store skjemaene (EmployeeLists og ActionModals enkeltfelt).
+- **Fase C fullført:** `FormField` tatt i bruk for alle 14 enkeltfeltene i EmployeeLists legg-til- og rediger-skjemaer (navn, e-post, fødselsdag/-måned/-år, startdato) — visuelt identisk, men nå styrt av designsystemet. ActionModals handlingsfelt er bevisst latt inline (fargekodet per handling, som handlingsknappene). Verifisert: tsc 0, 124 tester, bygg grønt.
 
 ## Fase E-prep — kodehygiene
 
@@ -88,7 +88,13 @@ Basert på `Plan-for-pilot-og-produksjon.md`. Verifisert med `tsc` (0 feil) og 1
 - **M1/M2 — oppsett-SQL ajour:** 005/006 lagt inn i `ALL_SQL_IN_ORDER.sql`, og `verify_structure.sql` (+ den innbygde kopien) sjekker nå `action_tasks.checklist` og `organizations.default_greeting_tone`.
 - **L5 — reell dato-validering:** API godtar ikke lenger umulige datoer (f.eks. 31. februar) for fødselsdag eller egendefinerte merkedager. Nye tester.
 - **L3 — Windows-vennlig opprydding:** `npm run clean` bruker nå `scripts/clean.mjs` (Node `rmSync`) i stedet for `rm -rf`.
+- **M8 — Git initialisert:** repoet er opprettet lokalt på Windows (commit `42660e0`, rent arbeidsområde; `.env`/`node_modules`/`dist` bekreftet ignorert). Driftsmerknad: Git må kjøres **nativt på Windows**, ikke via Cowork-mounten — mounten korrumperer Gits interne filer (NUL-byte) og låser dem. Samme mount-begrensning forklarer hvorfor `dist` ikke kan slettes fra sandkassen, og enkelte filkutt tidligere i økten.
 - Verifisert: `tsc` 0 feil, 124 tester. Gjenstår mot pilot: **H4-kjøring** (du), og **M6** (Resend/Gemini-nøkler → live-test).
+- **H4 verifisert:** du kjørte `verify_rls.sql` i Supabase — RLS-isolasjon bestått. Pilot-portens sikkerhetskrav er innfridd.
+- **M3 — secret-scan laster `.env`:** `scan-secrets` leter nå etter de faktiske nøkkelverdiene (fra både `process.env` og `.env`) i frontend-bundlen, ikke bare variabelnavn.
+- **L1 — chunk-splitting:** `vite.config.ts` splitter React, ikoner, Supabase og øvrige avhengigheter i egne chunks. Hoved-app-chunken falt fra ~606 kB til ~175 kB (gzip ~43 kB), og «larger than 500 kB»-advarselen er borte.
+- **M7 — drift-runbook:** `Drift-runbook.md` lagt til (miljøvariabler, release-sjekkliste, backup/restore, retention, overvåkning/helse, nøkkelrotasjon, hendelseshåndtering, kjente begrensninger, avtaler/ansvar).
+- Gjenstår mot produksjon: M4 (concurrency — eget steg, rører App.tsx), M5 (distribuert rate-limiting), L2 (`npm uninstall motion`). Mot pilot: M6 (Resend/Gemini → live-test, venter på dine nøkler).
 
 ## Verifisering og merknader
 
