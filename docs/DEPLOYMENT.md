@@ -45,10 +45,16 @@ FROM_EMAIL="Ivaretatt <varsler@ditt-domene.no>"
 Valgfritt for AI-forslag:
 
 ```env
+AI_PROVIDER="mock"
+AI_MODEL=""
 GEMINI_API_KEY="<server-side-key>"
+OPENAI_API_KEY="<server-side-key>"
+ANTHROPIC_API_KEY="<server-side-key>"
+AI_MONTHLY_ORG_LIMIT="100"
+AI_DAILY_ORG_LIMIT="20"
 ```
 
-Ikke sett `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `GEMINI_API_KEY` eller `CRON_SECRET` med `VITE_`-prefiks.
+Ikke sett `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` eller `CRON_SECRET` med `VITE_`-prefiks.
 
 ## Supabase-konfigurasjon
 

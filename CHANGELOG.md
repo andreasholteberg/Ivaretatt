@@ -96,6 +96,17 @@ Basert på `Plan-for-pilot-og-produksjon.md`. Verifisert med `tsc` (0 feil) og 1
 - **M7 — drift-runbook:** `Drift-runbook.md` lagt til (miljøvariabler, release-sjekkliste, backup/restore, retention, overvåkning/helse, nøkkelrotasjon, hendelseshåndtering, kjente begrensninger, avtaler/ansvar).
 - Gjenstår mot produksjon: M4 (concurrency — eget steg, rører App.tsx), M5 (distribuert rate-limiting), L2 (`npm uninstall motion`). Mot pilot: M6 (Resend/Gemini → live-test, venter på dine nøkler).
 
+## Codex-forbedringer — AI-providerlag, kostnadskontroll og leverandørforespørsel
+
+Gjort med Codex; funnet og ført inn her via git-diff. Verifisert: `tsc` 0 feil, **137 tester grønne** (opp fra 124; nye test-filer for AI-laget og leverandørforespørsel). Lå i arbeidsområdet (uncommitet) da dette ble skrevet.
+
+- **AI-providerlag (`server/ai/`):** ny abstraksjon som støtter flere leverandører — Gemini, OpenAI, Anthropic — pluss en `mock`/fallback. Velges med `AI_PROVIDER` (standard `mock`). AI-logikken er flyttet ut av `server.ts` (krympet ~199 linjer) til `server/ai/aiClient.ts` (`createAiService`), med typer i `server/ai/types.ts` og leverandører i `server/ai/providers/`. Uten server-side nøkkel brukes fortsatt trygge norske standardmaler.
+- **AI-kostnadskontroll (`server/ai/aiUsage.ts`):** per-organisasjon bruksgrenser `AI_DAILY_ORG_LIMIT` (20) og `AI_MONTHLY_ORG_LIMIT` (100) med token-estimering. In-memory per instans foreløpig (må til delt lager før bred produksjon). Dokumentert i `docs/COST_CONTROL.md`. Dette er nettopp bruks-telleren/kostnadskontrollen vi diskuterte.
+- **Leverandørforespørsel på e-post (`server/vendorInquiry.ts` + endepunkt `/api/vendor-inquiries/send`):** kake-/blomsterforespørsel kan nå sendes via Resend (status `sent` når konfigurert, ellers `simulated`). ActionModal har fått mottaker-e-post-felt + send-flyt med statusvisning. Del av M6 (live e-post).
+- **Sikkerhet bevart:** H3-auten på AI-endepunktene overlevde refaktoreringen (`authenticateStorageRequest` i produksjon). `scan-secrets` utvidet med de nye nøkkelnavnene (OpenAI/Anthropic).
+- **Dokumentasjon/konfig:** nye `docs/AI_PROVIDER.md` og `docs/COST_CONTROL.md`; `.env.example` oppdatert med `AI_PROVIDER`, `AI_MODEL`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AI_MONTHLY_ORG_LIMIT`, `AI_DAILY_ORG_LIMIT` (AI Studio-referanser fjernet); README, `docs/DEPLOYMENT.md`, `docs/PRODUCTION_READINESS.md`, `docs/PRIVACY_NOTES.md` oppdatert.
+- **Effekt på planen:** dette flytter **M6** langt fram (leverandør-e-post + AI-provider-oppsett) og lukker **AI-kostnadskontrollen** fra kostnadssamtalen. Live-test gjenstår med ekte Resend/AI-nøkler.
+
 ## Verifisering og merknader
 
 - For å kjøre testene i Linux-miljøet ble plattform-binæret `@rollup/rollup-l

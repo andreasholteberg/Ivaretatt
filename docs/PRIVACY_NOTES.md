@@ -23,6 +23,8 @@ Fritekstbeskrivelse for egendefinerte merkedager sendes ikke til AI eller e-post
 
 Fødselsår er valgfritt og gir ikke automatisk aldersvisning. Standard for organisasjonen er `showAgeInBirthdayReminders = never`, og standard for ansatte er `ageDisplayEnabled = false`. Når alder er tillatt, sendes bare avledet tekst som `40 år` videre til e-post/AI. Rått fødselsår og full fødselsdato skal ikke sendes til e-post, AI eller auditlogg.
 
+M6 AI-provider-laget teller AI-bruk per organisasjon, men lagrer ikke prompt eller respons. Usage-metadata er begrenset til organisasjon, feature, provider, modell, tidspunkt, status og estimerte token-tall. Leverandørforespørsler bygges fra strukturert, aggregert data og krever eksplisitt lederbekreftelse.
+
 ## Sletting og deaktivering
 
 Leder kan slette eller deaktivere ansatte, deaktivere feiring, deaktivere matmarkering og slette/deaktivere egendefinerte merkedager. Sletting av en ansatt fjerner lokale oppgavereferanser og frikobler merkedager.

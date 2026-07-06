@@ -16,6 +16,9 @@ Status: privat deployklar testversjon kan klargjøres, men appen er ikke offentl
 - Deduplisering mot `sent_reminders` finnes.
 - Auditlogg er teknisk/count-only.
 - Enkel in-memory rate limiting er lagt på AI, reminders og storage-write-endepunkter.
+- AI-provider-lag finnes for `mock`, Gemini, OpenAI og Anthropic, med server-side nøkler og fallback til standardmal.
+- AI-bruk telles per organisasjon med enkel daglig/månedlig grense.
+- Leverandørforespørsel krever eksplisitt lederbekreftelse og er ikke automatisk bestilling/betaling.
 - Frontendbundle kan skannes med `npm run scan:secrets`.
 - Live Supabase-test er dokumentert i `docs/SUPABASE_LIVE_TEST.md`.
 - SQL Editor-oppsett og verifikasjon er dokumentert i `supabase/RUN_IN_SUPABASE_SQL_EDITOR.md` og `supabase/manual_setup/verify_structure.sql`.
@@ -45,7 +48,7 @@ Dette må være avklart før ekte ansatte registreres:
 - `sent_reminders`-retention må defineres, for eksempel 24 måneder eller kortere etter behov.
 - Eksport av organisasjonsdata skal brukes til innsyn/egenkontroll, ikke som eneste backup.
 - Testdata slettes ved å kjøre målrettede SQL-slettinger for testorganisasjoner eller ved å destruere privat testprosjekt.
-- Nøkkelrotasjon for Supabase, Resend, Gemini og `CRON_SECRET` må ha enkel rutine.
+- Nøkkelrotasjon for Supabase, Resend, AI-provider-nøkler og `CRON_SECRET` må ha enkel rutine.
 
 ## Før ekte ansatte
 
@@ -64,7 +67,7 @@ Ikke registrer ekte ansatte før følgende er grønt:
 
 - Demo-repository og demoansatte.
 - Resend-sending når Resend ikke er konfigurert.
-- AI-fallback når Gemini ikke er konfigurert.
+- AI-fallback når valgt provider ikke er konfigurert eller AI-grense er nådd.
 - Leverandørforslag for baker/blomster er simulert.
 - Ingen ekte bestilling, betaling, HR-integrasjon, kalender, Slack eller Teams.
 

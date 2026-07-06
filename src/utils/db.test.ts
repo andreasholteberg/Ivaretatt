@@ -43,6 +43,7 @@ describe("Ivaretatt Privacy and Safety Test Suite", () => {
           lastName: "Nordmann",
           birthDay: 1,
           birthMonth: 1,
+          birthYear: 1980,
           isActive: true,
           wantsMarking: true,
           foodPreferences: [FoodPreferenceType.GLUTEN_FREE, FoodPreferenceType.DAIRY_FREE],
@@ -53,6 +54,7 @@ describe("Ivaretatt Privacy and Safety Test Suite", () => {
           lastName: "Nordmann",
           birthDay: 2,
           birthMonth: 2,
+          birthYear: 1990,
           isActive: true,
           wantsMarking: true,
           foodPreferences: [FoodPreferenceType.GLUTEN_FREE, FoodPreferenceType.NUT_FREE],
@@ -85,6 +87,8 @@ describe("Ivaretatt Privacy and Safety Test Suite", () => {
       expect(payloadString).not.toContain("Kari");
       expect(payloadString).not.toContain("Ola");
       expect(payloadString).not.toContain("Nordmann");
+      expect(payloadString).not.toContain("1980");
+      expect(payloadString).not.toContain("1990");
       expect(payloadString).not.toContain("Uønsket");
     });
 

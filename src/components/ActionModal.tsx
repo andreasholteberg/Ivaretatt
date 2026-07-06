@@ -35,6 +35,9 @@ interface ActionModalProps {
   checklist?: EventChecklist;
   onChecklistChange?: (patch: Partial<EventChecklist>) => void;
   defaultGreetingTone?: string;
+  authToken?: string;
+  organizationId: string;
+  organizationName: string;
   onClose: () => void;
   onComplete: (actionType: string, notes: string) => void;
 }
@@ -49,6 +52,9 @@ export default function ActionModal({
   checklist = {},
   onChecklistChange,
   defaultGreetingTone,
+  authToken,
+  organizationId,
+  organizationName,
   onClose,
   onComplete,
 }: ActionModalProps) {
@@ -57,6 +63,9 @@ export default function ActionModal({
   const [generatedText, setGeneratedText] = useState<string>("");
   const [copied, setCopied] = useState<boolean>(false);
   const [aiSource, setAiSource] = useState<string>("");
+  const [vendorRecipientEmail, setVendorRecipientEmail] = useState<string>("");
+  const [vendorInquiryStatus, setVendorInquiryStatus] = useState<"idle" | "sending" | "sent" | "simulated" | "error">("idle");
+  const [vendorInquiryMessage, setVendorInquiryMessage] = useState<string>("");
 
   const formatAiSource = (source: string): string => {
     if (!source) return "";
@@ -108,6 +117,8 @@ export default function ActionModal({
   // Reset copied state when text changes
   useEffect(() => {
     setCopied(false);
+    setVendorInquiryStatus("idle");
+    setVendorInquiryMessage("");
   }, [generatedText]);
 
   // Loading animation message rotating
@@ -135,6 +146,11 @@ export default function ActionModal({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const requestHeaders = () => ({
+    "Content-Type": "application/json",
+    ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+  });
+
   // 1. Generate Custom Greeting with AI
   const generateGreeting = async () => {
     setLoading(true);
@@ -156,10 +172,11 @@ export default function ActionModal({
 
       const response = await fetch("/api/generate-greeting", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(safePayload),
+        headers: requestHeaders(),
+        body: JSON.stringify({ ...safePayload, organizationId }),
       });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Hilsen kunne ikke genereres.");
       setGeneratedText(data.text);
       setAiSource(data.source);
     } catch (error) {
@@ -174,7 +191,7 @@ export default function ActionModal({
   // 2. Generate Cake Order email with AI
   const generateCakeOrder = async () => {
     setLoading(true);
-    setLoadingMsg("Analyserer kosthensyn og skaper bestilling...");
+    setLoadingMsg("Analyserer kosthensyn og lager forespørsel...");
     try {
       const safePayload = buildAllowedAIPayload("cake", {
         eventType: event.type === "Bursdag" ? "birthday" : event.type === "Arbeidsjubileum" ? "anniversary" : "custom",
@@ -184,15 +201,16 @@ export default function ActionModal({
 
       const response = await fetch("/api/generate-cake-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(safePayload),
+        headers: requestHeaders(),
+        body: JSON.stringify({ ...safePayload, organizationId }),
       });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Kakeforespørsel kunne ikke genereres.");
       setGeneratedText(withNotes(data.text, cakeNotes, "PS til bakeren"));
       setAiSource(data.source);
     } catch (error) {
       console.error(error);
-      setGeneratedText(withNotes(`Hei! Vi ønsker å bestille kake til en bursdag for ${employeesCount} personer. Vi må ta hensyn til: ${preferencesSummaryString}.`, cakeNotes, "PS til bakeren"));
+      setGeneratedText(withNotes(`Hei! Vi ønsker å høre om dere kan levere kake til en markering for ${employeesCount} personer. Vi må ta hensyn til: ${preferencesSummaryString}.`, cakeNotes, "PS til bakeren"));
       setAiSource("fallback (nettverksfeil)");
     } finally {
       setLoading(false);
@@ -212,20 +230,96 @@ export default function ActionModal({
 
       const response = await fetch("/api/generate-flower-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(safePayload),
+        headers: requestHeaders(),
+        body: JSON.stringify({ ...safePayload, organizationId }),
       });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Blomsterforespørsel kunne ikke genereres.");
       setGeneratedText(withNotes(data.text, flowerNotes, "PS til blomsterbutikken"));
       setAiSource(data.source);
     } catch (error) {
       console.error(error);
-      setGeneratedText(withNotes(`Hei! Vi ønsker å bestille en blomsterbukett til ${event.type.toLowerCase()} med budsjett ${flowerBudget} kr. Kan dere levere dette til vår adresse?`, flowerNotes, "PS til blomsterbutikken"));
+      setGeneratedText(withNotes(`Hei! Vi ønsker å høre om dere kan lage en blomsterbukett til ${event.type.toLowerCase()} med budsjett ${flowerBudget} kr. Kan dere levere dette til vår adresse?`, flowerNotes, "PS til blomsterbutikken"));
       setAiSource("fallback (nettverksfeil)");
     } finally {
       setLoading(false);
     }
   };
+
+  const sendVendorInquiry = async (inquiryType: "cake" | "flower") => {
+    setVendorInquiryStatus("sending");
+    setVendorInquiryMessage("");
+    try {
+      if (!vendorRecipientEmail.trim()) {
+        throw new Error("Skriv inn leverandørens e-postadresse før du sender forespørselen.");
+      }
+      const cakePayload = inquiryType === "cake"
+        ? buildAllowedAIPayload("cake", {
+          eventType: event.type === "Bursdag" ? "birthday" : event.type === "Arbeidsjubileum" ? "anniversary" : "custom",
+          peopleCount: employeesCount,
+          employees,
+        })
+        : undefined;
+      const response = await fetch("/api/vendor-inquiries/send", {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          confirmed: true,
+          organizationId,
+          organizationName,
+          recipientEmail: vendorRecipientEmail.trim(),
+          inquiryType,
+          ...(inquiryType === "cake" ? {
+            peopleCount: employeesCount,
+            foodRequirements: cakePayload?.foodRequirements,
+          } : {
+            budgetLevel: flowerBudget === "300" ? "low" : flowerBudget === "800" ? "high" : "medium",
+            deliveryContext: "workplace",
+          }),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Forespørselen kunne ikke sendes.");
+      setVendorInquiryStatus(data.status === "sent" ? "sent" : "simulated");
+      setVendorInquiryMessage(data.message || (data.status === "sent" ? "Forespørsel er sendt." : "Simulert forespørsel er registrert."));
+    } catch (error) {
+      setVendorInquiryStatus("error");
+      setVendorInquiryMessage(error instanceof Error ? error.message : "Forespørselen kunne ikke sendes.");
+    }
+  };
+
+  const renderVendorInquiryControls = (inquiryType: "cake" | "flower", buttonId: string) => (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+      <p className="text-[11px] text-slate-600 leading-relaxed">
+        Dette sender en forespørsel til leverandøren. Det er ikke en automatisk bestilling eller betaling.
+      </p>
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input
+          type="email"
+          value={vendorRecipientEmail}
+          onChange={(e) => setVendorRecipientEmail(e.target.value)}
+          placeholder="leverandor@example.no"
+          className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+          aria-label="Leverandørens e-postadresse"
+        />
+        <button
+          type="button"
+          onClick={() => sendVendorInquiry(inquiryType)}
+          disabled={vendorInquiryStatus === "sending"}
+          className="px-4 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1"
+          id={buttonId}
+        >
+          <Mail className="w-3.5 h-3.5" />
+          {vendorInquiryStatus === "sending" ? "Sender..." : "Send forespørsel"}
+        </button>
+      </div>
+      {vendorInquiryMessage && (
+        <p className={`text-[11px] ${vendorInquiryStatus === "error" ? "text-red-700" : "text-emerald-700"}`}>
+          {vendorInquiryMessage}
+        </p>
+      )}
+    </div>
+  );
 
   const handleFinish = (actionType: string) => {
     onComplete(actionType, generatedText || `Markert som håndtert via ${actionType}`);
@@ -261,7 +355,7 @@ export default function ActionModal({
           {currentTab === "select" && (
             <div className="space-y-4">
               <p className="text-slate-600 text-sm">
-                Velg hva du ønsker å gjøre for å markere denne dagen. Appen hjelper deg å forberede tekst eller bestillinger, helt lokalt og personvernvennlig.
+                Velg hva du ønsker å gjøre for å markere denne dagen. Appen hjelper deg å forberede tekst eller forespørsler, helt lokalt og personvernvennlig.
               </p>
 
               {/* Aggregated alert for dietary if cake is related */}
@@ -314,8 +408,8 @@ export default function ActionModal({
                     <Cake className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-slate-800 text-sm">Bestill kake</h4>
-                    <p className="text-xs text-slate-500 mt-1">Viser lokale bakerier og setter opp kakebestilling basert på kosthensyn.</p>
+                    <h4 className="font-medium text-slate-800 text-sm">Lag kakeforespørsel</h4>
+                    <p className="text-xs text-slate-500 mt-1">Viser lokale bakerier og setter opp en forespørsel basert på aggregerte kosthensyn.</p>
                   </div>
                 </button>}
 
@@ -331,8 +425,8 @@ export default function ActionModal({
                     <Flower className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-slate-800 text-sm">Bestill blomster</h4>
-                    <p className="text-xs text-slate-500 mt-1">Finn lokale blomsterbutikker og opprett bestillingsforespørsel.</p>
+                    <h4 className="font-medium text-slate-800 text-sm">Lag blomsterforespørsel</h4>
+                    <p className="text-xs text-slate-500 mt-1">Finn lokale blomsterbutikker og opprett en trygg forespørsel.</p>
                   </div>
                 </button>}
 
@@ -376,12 +470,12 @@ export default function ActionModal({
             </div>
           )}
 
-          {/* TAB 1: KAKEBESTILLING */}
+          {/* TAB 1: KAKEFORESPØRSEL */}
           {currentTab === "kake" && (
             <div className="space-y-5 animate-fade-in">
               <div className="flex items-center justify-between">
                 <h4 className="font-display font-bold text-slate-800 flex items-center gap-2">
-                  <Cake className="w-5 h-5 text-pink-500" /> Bestill kake til kontoret
+                  <Cake className="w-5 h-5 text-pink-500" /> Kakeforespørsel til kontoret
                 </h4>
                 <button onClick={() => setCurrentTab("select")} className="text-xs text-indigo-600 hover:underline">
                   Tilbake til valg
@@ -404,7 +498,7 @@ export default function ActionModal({
                   <p className="text-xs text-slate-500">Ingen spesielle kosthensyn registrert på aktive ansatte.</p>
                 )}
                 <p className="text-[10px] text-amber-700/80 leading-relaxed mt-2 pt-1 border-t border-amber-100/50">
-                  Personvernbeskyttet: Ingen ansattnavn knyttes til disse kosthensynene i bestillingsmalen.
+                  Personvernbeskyttet: Ingen ansattnavn knyttes til disse kosthensynene i forespørselsmalen.
                 </p>
               </div>
 
@@ -446,7 +540,7 @@ export default function ActionModal({
                   rows={2}
                 />
                 <span className="text-[10px] text-slate-400 block leading-tight mt-1">
-                  Legges til nederst i bestillingsteksten (sendes ikke til AI). Ikke skriv inn diagnoser, helseopplysninger eller private forhold.
+                  Legges til nederst i teksten du kopierer selv (sendes ikke til AI eller leverandør automatisk). Ikke skriv inn diagnoser, helseopplysninger eller private forhold.
                 </span>
               </div>
 
@@ -458,7 +552,7 @@ export default function ActionModal({
                   className="flex-1 py-2.5 px-4 bg-pink-600 text-white rounded-xl text-xs font-medium hover:bg-pink-700 active:bg-pink-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                   id="btn-generate-cake-ai"
                 >
-                  <Sparkles className="w-4 h-4" /> Generer bestillingstekst med AI
+                  <Sparkles className="w-4 h-4" /> Lag forespørselstekst
                 </button>
               </div>
 
@@ -473,7 +567,7 @@ export default function ActionModal({
               {generatedText && !loading && (
                 <div className="space-y-2 animate-fade-in">
                   <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>Generert bestillingstekst ({formatAiSource(aiSource)}):</span>
+                    <span>Utkast til forespørsel ({formatAiSource(aiSource)}):</span>
                     <button
                       onClick={copyToClipboard}
                       className="text-indigo-600 hover:underline flex items-center gap-1"
@@ -487,17 +581,18 @@ export default function ActionModal({
                     onChange={(e) => setGeneratedText(e.target.value)}
                     className="w-full p-3.5 text-sm font-sans bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500 h-44 leading-relaxed"
                   />
+                  {renderVendorInquiryControls("cake", "btn-send-cake-inquiry")}
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-1 border-t border-slate-100/50 mt-1">
                     <span className="text-[10px] text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-100 flex items-center gap-1 font-medium">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      Teksten sendes ikke automatisk. Kopier og send den selv.
+                      Se gjennom teksten. Du kan kopiere den, eller sende en trygg forespørsel etter tydelig bekreftelse.
                     </span>
                     <button
-                      onClick={() => handleFinish("Kakebestilling")}
+                      onClick={() => handleFinish(vendorInquiryStatus === "sent" ? "Kakeforespørsel sendt" : vendorInquiryStatus === "simulated" ? "Simulert kakeforespørsel" : "Kakeforespørsel håndtert")}
                       className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1 shrink-0"
                       id="btn-complete-cake"
                     >
-                      <Check className="w-4 h-4" /> Marker kake som bestilt
+                      <Check className="w-4 h-4" /> Marker som håndtert
                     </button>
                   </div>
                 </div>
@@ -505,12 +600,12 @@ export default function ActionModal({
             </div>
           )}
 
-          {/* TAB 2: BLOMSTERBESTILLING */}
+          {/* TAB 2: BLOMSTERFORESPØRSEL */}
           {currentTab === "blomster" && (
             <div className="space-y-5 animate-fade-in">
               <div className="flex items-center justify-between">
                 <h4 className="font-display font-bold text-slate-800 flex items-center gap-2">
-                  <Flower className="w-5 h-5 text-emerald-500" /> Bestill blomsterhilsen
+                  <Flower className="w-5 h-5 text-emerald-500" /> Blomsterforespørsel
                 </h4>
                 <button onClick={() => setCurrentTab("select")} className="text-xs text-indigo-600 hover:underline">
                   Tilbake til valg
@@ -577,7 +672,7 @@ export default function ActionModal({
                   rows={2}
                 />
                 <span className="text-[10px] text-slate-400 block leading-tight mt-1">
-                  Legges til nederst i bestillingsteksten (sendes ikke til AI). Ikke skriv inn diagnoser, helseopplysninger eller private forhold.
+                  Legges til nederst i teksten du kopierer selv (sendes ikke til AI eller leverandør automatisk). Ikke skriv inn diagnoser, helseopplysninger eller private forhold.
                 </span>
               </div>
 
@@ -588,7 +683,7 @@ export default function ActionModal({
                 className="w-full py-2.5 px-4 bg-emerald-600 text-white rounded-xl text-xs font-medium hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 id="btn-generate-flowers-ai"
               >
-                <Sparkles className="w-4 h-4" /> Generer bestillingsforespørsel med AI
+                <Sparkles className="w-4 h-4" /> Lag forespørselstekst
               </button>
 
               {/* Result Area */}
@@ -602,7 +697,7 @@ export default function ActionModal({
               {generatedText && !loading && (
                 <div className="space-y-2 animate-fade-in">
                   <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>Generert bestillingstekst ({formatAiSource(aiSource)}):</span>
+                    <span>Utkast til forespørsel ({formatAiSource(aiSource)}):</span>
                     <button
                       onClick={copyToClipboard}
                       className="text-indigo-600 hover:underline flex items-center gap-1"
@@ -616,17 +711,18 @@ export default function ActionModal({
                     onChange={(e) => setGeneratedText(e.target.value)}
                     className="w-full p-3.5 text-sm font-sans bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500 h-44 leading-relaxed"
                   />
+                  {renderVendorInquiryControls("flower", "btn-send-flower-inquiry")}
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-1 border-t border-slate-100/50 mt-1">
                     <span className="text-[10px] text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-100 flex items-center gap-1 font-medium">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      Teksten sendes ikke automatisk. Kopier og send den selv.
+                      Se gjennom teksten. Du kan kopiere den, eller sende en trygg forespørsel etter tydelig bekreftelse.
                     </span>
                     <button
-                      onClick={() => handleFinish("Blomsterbestilling")}
+                      onClick={() => handleFinish(vendorInquiryStatus === "sent" ? "Blomsterforespørsel sendt" : vendorInquiryStatus === "simulated" ? "Simulert blomsterforespørsel" : "Blomsterforespørsel håndtert")}
                       className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1 shrink-0"
                       id="btn-complete-flowers"
                     >
-                      <Check className="w-4 h-4" /> Marker blomster som bestilt
+                      <Check className="w-4 h-4" /> Marker som håndtert
                     </button>
                   </div>
                 </div>

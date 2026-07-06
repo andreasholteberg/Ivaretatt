@@ -826,6 +826,9 @@ export default function App() {
           checklist={eventChecklists[selectedEventForAction.id] || {}}
           onChecklistChange={(patch) => handleUpdateChecklist(selectedEventForAction.id, patch)}
           defaultGreetingTone={organization.defaultGreetingTone}
+          authToken={accessToken}
+          organizationId={organization.id}
+          organizationName={organization.name}
           onClose={() => setSelectedEventForAction(null)}
           onComplete={(actionType, notes) => {
             handleCompleteEventAction(actionType, notes);

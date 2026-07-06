@@ -89,7 +89,7 @@ export default function PrivacyPage({ organization }: PrivacyPageProps) {
           <div className="space-y-2">
             <h3 className="font-display font-bold text-slate-800 text-sm">Hva som sendes til AI</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Når du lager en hilsen eller en bestilling med AI, sendes bare det aller nødvendigste: fornavn til en hilsen,
+              Når du lager en hilsen eller en leverandørforespørsel med AI, sendes bare det aller nødvendigste: fornavn til en hilsen,
               type markering og ønsket tone. Kosthensyn sendes kun som antall – for eksempel «3 trenger glutenfritt» – aldri
               koblet til navn.
             </p>
@@ -107,7 +107,7 @@ export default function PrivacyPage({ organization }: PrivacyPageProps) {
             <h3 className="font-display font-bold text-slate-800 text-sm">Sjekklister og notater til leverandør</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               Sjekklisten for en markering lagrer bare avkrysninger og et valgfritt navn på hvem som er ansvarlig.
-              Notatene dine til bakeren eller blomsterbutikken flettes inn i bestillingsteksten lokalt hos deg, og sendes aldri til AI.
+              Notatene dine til bakeren eller blomsterbutikken flettes inn i teksten lokalt hos deg, og sendes aldri til AI.
             </p>
           </div>
         </div>

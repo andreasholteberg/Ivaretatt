@@ -56,9 +56,17 @@ Resend brukes bare når `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` og `FROM_EMAIL
 
 Produksjonsjobben `POST /api/reminders/run` krever `CRON_SECRET`. Jobben leser organisasjoner, hendelser, mottakere, varslingsplaner og tidligere sendinger fra Supabase. Sendte/simulerte varsler dedupliseres i `sent_reminders`.
 
+## AI og leverandørforespørsler
+
+AI er en støttefunksjon, ikke en agent. `AI_PROVIDER=mock|gemini|openai|anthropic` velger provider server-side. Uten gyldig nøkkel brukes standardmaler/fallback. AI-bruk telles per organisasjon med `AI_DAILY_ORG_LIMIT` og `AI_MONTHLY_ORG_LIMIT`.
+
+Kake/blomster-flyten lager og kan sende en **forespørsel** etter eksplisitt lederbekreftelse. Appen bestiller ikke automatisk, betaler ikke og antar ikke at leverandør har bekreftet ordre.
+
+Se [docs/AI_PROVIDER.md](docs/AI_PROVIDER.md) og [docs/COST_CONTROL.md](docs/COST_CONTROL.md).
+
 ## Sikkerhetsgrenser
 
-- Service-role key, Resend key, Gemini key og `CRON_SECRET` skal kun finnes server-side.
+- Service-role key, Resend key, AI-provider-nøkler og `CRON_SECRET` skal kun finnes server-side.
 - Frontendbundle skannes med `npm run scan:secrets`.
 - Production-ruter krever Bearer-token der brukerdata returneres eller skrives.
 - Organisasjons-ID hentes fra `organization_members`, ikke fra klienten.
@@ -76,6 +84,8 @@ Produksjonsjobben `POST /api/reminders/run` krever `CRON_SECRET`. Jobben leser o
 - [docs/PRIVACY_NOTES.md](docs/PRIVACY_NOTES.md)
 - [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md)
 - [docs/RETENTION_POLICY.md](docs/RETENTION_POLICY.md)
+- [docs/AI_PROVIDER.md](docs/AI_PROVIDER.md)
+- [docs/COST_CONTROL.md](docs/COST_CONTROL.md)
 - [docs/EMPLOYEE_INFORMATION_TEXT.md](docs/EMPLOYEE_INFORMATION_TEXT.md)
 - [docs/GDPR_BIRTHDAY_AGE_ASSESSMENT.md](docs/GDPR_BIRTHDAY_AGE_ASSESSMENT.md)
 - [docs/MANUAL_TEST_PLAN.md](docs/MANUAL_TEST_PLAN.md)

@@ -69,7 +69,7 @@ describe("production safety boundaries", () => {
 
   it("keeps server-only secrets empty in .env.example and ships a bundle scan script", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
-    for (const key of ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "GEMINI_API_KEY", "CRON_SECRET"]) {
+    for (const key of ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "CRON_SECRET"]) {
       expect(envExample).toContain(`${key}=""`);
     }
 
