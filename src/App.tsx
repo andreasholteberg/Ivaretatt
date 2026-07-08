@@ -61,7 +61,7 @@ import { runReminderCheckRemote } from "./utils/reminders";
 import { resolveAppConfig } from "./config/appConfig";
 import { createStorageProvider } from "./storage/createStorageProvider";
 import { useAuth } from "./auth/AuthContext";
-import { LoginScreen } from "./auth/LoginScreen";
+import PublicSite from "./components/PublicSite";
 
 type TabType = "dashboard" | "milestones" | "employees" | "food" | "logs" | "settings" | "pilot" | "personvern";
 
@@ -148,7 +148,7 @@ export default function App() {
   }, [storageReady, storageProvider, storageContext, organization, employees, handledEventsMap, auditLogs, simulationDate, customMilestones, sentReminders, eventChecklists]);
 
   if (appConfig.mode === "production" && auth.status !== "authenticated") {
-    return <LoginScreen />;
+    return <PublicSite />;
   }
 
   // Dynamically calculate events and dietary profiles based on active employees and simulation date
