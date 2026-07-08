@@ -143,9 +143,9 @@ function PublicHome({ onNavigate }: { onNavigate: (view: PublicView) => void }) 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button
                 id="public-hero-login"
-                variant="primary"
+                variant="secondary"
                 onClick={() => onNavigate("login")}
-                className="bg-white px-5 py-3 text-sm text-slate-900 hover:bg-slate-100"
+                className="border-white bg-white px-5 py-3 text-sm hover:bg-slate-100"
               >
                 Logg inn
                 <ArrowRight className="h-4 w-4" />
