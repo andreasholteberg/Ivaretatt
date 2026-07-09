@@ -26,6 +26,12 @@ dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
+// Render and Cloudflare sit in front of the app in production. Trusting the
+// proxy chain lets Express derive req.ip from forwarded client headers for
+// fallback rate limiting and operational logging. Authenticated limits still
+// prefer hashed bearer tokens, so this is mainly a production-observability
+// hardening.
+app.set("trust proxy", true);
 app.use(express.json());
 const rateLimiter = new InMemoryRateLimiter();
 const aiService = createAiService(process.env);
